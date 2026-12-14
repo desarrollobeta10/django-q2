@@ -136,7 +136,7 @@ def worker(
             # Clear current task from shared queue (task completed normally)
             if current_task_queue is not None:
                 try:
-                    current_task_queue.get(block=False)
+                    current_task_queue.get(timeout=5)
                 except Exception:
                     pass
             # Process result

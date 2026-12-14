@@ -38,6 +38,12 @@ Los workflows heredados del original se dejan en la repo para no tener conflicto
 
 ## Revisiones
 
+## rev-beta10-5 — pendiente de etiquetar
+
+- Cola de tareas: al cortar una tarea por tiempo, el corte se anota en otra y la cortada se repite cada 10 minutos (GLP-32940).
+  - El worker avisa al centinela de la tarea que ejecuta con una cola de un solo hueco (GLP-30736). `multiprocessing.Queue.put` escribe en la tubería desde un hilo aparte, así que, si la tarea terminaba enseguida, el `get(block=False)` del final no encontraba el aviso: el aviso se quedaba en la cola y el `put` de la tarea siguiente se rechazaba por cola llena. Si esa tarea se cortaba, el centinela anotaba el corte en la anterior, que perdía su resultado, y la cortada se volvía a entregar al vencer `RETRY` sin contar para `MAX_ATTEMPTS`.
+  - Al terminar la tarea, el worker espera ahora hasta 5 segundos a recoger el aviso. Si había quedado uno antiguo, lo retira, y si el aviso no llega a la cola (porque no se ha podido serializar), sigue sin él.
+
 ## rev-beta10-4 — pendiente de etiquetar
 
 - Cola de tareas: no se recupera si Oracle mata sus sesiones (GLP-32915).
