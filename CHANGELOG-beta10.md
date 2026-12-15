@@ -44,7 +44,7 @@ Los workflows heredados del original se dejan en la repo para no tener conflicto
   - El worker avisa al centinela de la tarea que ejecuta con una cola de un solo hueco (GLP-30736). `multiprocessing.Queue.put` escribe en la tubería desde un hilo aparte, así que, si la tarea terminaba enseguida, el `get(block=False)` del final no encontraba el aviso: el aviso se quedaba en la cola y el `put` de la tarea siguiente se rechazaba por cola llena. Si esa tarea se cortaba, el centinela anotaba el corte en la anterior, que perdía su resultado, y la cortada se volvía a entregar al vencer `RETRY` sin contar para `MAX_ATTEMPTS`.
   - Al terminar la tarea, el worker espera ahora hasta 5 segundos a recoger el aviso. Si había quedado uno antiguo, lo retira, y si el aviso no llega a la cola (porque no se ha podido serializar), sigue sin él.
 
-## rev-beta10-4 — pendiente de etiquetar
+## rev-beta10-4 — 2026-11-24
 
 - Cola de tareas: no se recupera si Oracle mata sus sesiones (GLP-32915).
   - Cerrar una conexión que la base de datos ya ha cerrado (`ORA-00028` o `ORA-03113` en Oracle, que oracledb da como `DPY-4011`) ya no aborta el centinela, el pusher, el monitor, los workers ni el programador: la conexión se descarta con un aviso en el log y la siguiente consulta abre otra. Los errores que no descartan la conexión se siguen propagando.
